@@ -45,9 +45,9 @@ function Onboarding() {
   useEffect(() => {
     (async () => {
       const state = await getAccountState();
-      if (!state) return navigate({ to: "/auth" });
+      if (!state) { navigate({ to: "/auth" }); return; }
       if (state.role && state.profile?.onboarding_complete)
-        return navigate({ to: homeFor(state), replace: true });
+        { navigate({ to: homeFor(state), replace: true }); return; }
       setUserId(state.user.id);
       setRole(state.role);
       setDetails({
