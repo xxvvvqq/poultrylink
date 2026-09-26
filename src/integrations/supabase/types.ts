@@ -14,16 +14,145 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      buyer_profiles: {
+        Row: {
+          business_name: string | null
+          buyer_type: string
+          created_at: string
+          location: string
+          typical_needs: string[]
+          user_id: string
+        }
+        Insert: {
+          business_name?: string | null
+          buyer_type: string
+          created_at?: string
+          location: string
+          typical_needs?: string[]
+          user_id: string
+        }
+        Update: {
+          business_name?: string | null
+          buyer_type?: string
+          created_at?: string
+          location?: string
+          typical_needs?: string[]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      farms: {
+        Row: {
+          business_reg_number: string | null
+          created_at: string
+          description: string | null
+          id: string
+          location: string
+          name: string
+          owner_id: string
+          product_types: string[]
+          updated_at: string
+          verification_note: string | null
+          verification_status: string
+          years_operating: number | null
+        }
+        Insert: {
+          business_reg_number?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          location: string
+          name: string
+          owner_id: string
+          product_types?: string[]
+          updated_at?: string
+          verification_note?: string | null
+          verification_status?: string
+          years_operating?: number | null
+        }
+        Update: {
+          business_reg_number?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          location?: string
+          name?: string
+          owner_id?: string
+          product_types?: string[]
+          updated_at?: string
+          verification_note?: string | null
+          verification_status?: string
+          years_operating?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string | null
+          id: string
+          onboarding_complete: boolean
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string | null
+          id: string
+          onboarding_complete?: boolean
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          onboarding_complete?: boolean
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      choose_role: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: undefined
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "farmer" | "buyer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +279,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "farmer", "buyer"],
+    },
   },
 } as const
