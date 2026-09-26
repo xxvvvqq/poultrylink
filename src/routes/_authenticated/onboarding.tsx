@@ -52,7 +52,7 @@ function Onboarding() {
       setRole(state.role);
       setDetails({
         full_name:
-          state.profile?.full_name ?? (state.user.user_metadata?.full_name as string) ?? "",
+          state.profile?.full_name ?? (state.user.user_metadata?.["full_name"] as string) ?? "",
         phone: state.profile?.phone ?? "",
       });
       if (!state.role) {
@@ -67,7 +67,10 @@ function Onboarding() {
     setBusy(true);
     const { error } = await supabase.rpc("choose_role", { _role: r });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     sessionStorage.removeItem("pl_intended_role");
     setRole(r);
     setStep(0);
