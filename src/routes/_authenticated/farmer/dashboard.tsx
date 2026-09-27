@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getAccountState, homeFor } from "@/lib/account";
 import { SiteHeader } from "@/components/SiteHeader";
+import { expiryState } from "@/lib/listings";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/farmer/dashboard")({
@@ -22,6 +23,18 @@ function FarmerDashboard() {
     queryFn: async () =>
       (await supabase.from("farms").select("*").eq("owner_id", account.user.id).maybeSingle())
         .data,
+  });
+
+  const { data: attention = 0 } = useQuery({
+    queryKey: ["my-listings-attention", account.user.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("listings")
+        .select("expires_at")
+        .eq("owner_id", account.user.id)
+        .eq("status", "active");
+      return (data ?? []).filter((l) => expiryState(l) !== "ok").length;
+    },
   });
 
   return (
@@ -47,6 +60,11 @@ function FarmerDashboard() {
           <p className="mt-1 text-sm text-muted-foreground">
             {farm.location} · {farm.product_types.join(", ")}
           </p>
+        )}
+        {attention > 0 && (
+          <Link to="/farmer/inventory" className="mt-6 block rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
+            <strong>{attention} listing{attention > 1 ? "s are" : " is"} expired or expiring soon.</strong> Review your inventory to keep availability current →
+          </Link>
         )}
         <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-4">
           {["Active listings", "Pending orders", "Buyer requests nearby", "New messages"].map(
