@@ -36,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/farmer/inventory")({
 });
 
 const empty = {
-  product_type: PRODUCT_TYPES[0],
+  product_type: PRODUCT_TYPES[0] ?? "Broilers",
   title: "",
   description: "",
   quantity: "0",
