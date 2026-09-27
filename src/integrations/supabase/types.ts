@@ -86,6 +86,62 @@ export type Database = {
         }
         Relationships: []
       }
+      listings: {
+        Row: {
+          available_from: string | null
+          created_at: string
+          description: string | null
+          farm_id: string
+          id: string
+          owner_id: string
+          price: number | null
+          product_type: string
+          quantity: number
+          status: string
+          title: string
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          available_from?: string | null
+          created_at?: string
+          description?: string | null
+          farm_id: string
+          id?: string
+          owner_id: string
+          price?: number | null
+          product_type: string
+          quantity?: number
+          status?: string
+          title: string
+          unit?: string
+          updated_at?: string
+        }
+        Update: {
+          available_from?: string | null
+          created_at?: string
+          description?: string | null
+          farm_id?: string
+          id?: string
+          owner_id?: string
+          price?: number | null
+          product_type?: string
+          quantity?: number
+          status?: string
+          title?: string
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listings_farm_id_fkey"
+            columns: ["farm_id"]
+            isOneToOne: false
+            referencedRelation: "farms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string

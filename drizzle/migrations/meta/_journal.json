@@ -8,6 +8,13 @@
       "when": 1790459839575,
       "tag": "0000_auth_roles_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1790509549904,
+      "tag": "0001_create_listings",
+      "breakpoints": true
     }
   ]
 }
