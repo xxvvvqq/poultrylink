@@ -15,6 +15,13 @@
       "when": 1790509549904,
       "tag": "0001_create_listings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790509819403,
+      "tag": "0002_listing_expiry",
+      "breakpoints": true
     }
   ]
 }

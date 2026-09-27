@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { getAccountState, homeFor, PRODUCT_TYPES } from "@/lib/account";
+import { addDays, expiryState } from "@/lib/listings";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +44,7 @@ const empty = {
   unit: "birds",
   price: "",
   available_from: "",
+  expires_at: "",
   status: "active",
 };
 
@@ -86,6 +88,7 @@ function Inventory() {
         unit: form.unit,
         price: form.price ? Number(form.price) : null,
         available_from: form.available_from || null,
+        expires_at: form.expires_at || null,
         status: form.status,
       };
       const res =
@@ -131,12 +134,14 @@ function Inventory() {
             unit: l.unit,
             price: l.price != null ? String(l.price) : "",
             available_from: l.available_from ?? "",
+            expires_at: l.expires_at ?? "",
             status: l.status,
           }
-        : empty,
+        : { ...empty, expires_at: addDays(14) },
     );
   }
 
+  const needsAttention = listings.filter((l) => l.status === "active" && expiryState(l) !== "ok");
   const byType = PRODUCT_TYPES.map((t) => ({
     t,
     qty: listings
@@ -158,6 +163,13 @@ function Inventory() {
           <h1 className="text-2xl font-bold">Inventory</h1>
           <Button onClick={() => openEdit()}>Add stock</Button>
         </div>
+
+        {needsAttention.length > 0 && (
+          <div className="mt-4 rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm">
+            <strong>{needsAttention.length} listing{needsAttention.length > 1 ? "s" : ""} need{needsAttention.length > 1 ? "" : "s"} checking.</strong>{" "}
+            Confirm stock is still available or update quantities so buyers see accurate availability. Expired listings are hidden from buyers.
+          </div>
+        )}
 
         <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-4">
           <Stat n={listings.filter((l) => l.status === "active").length} l="Active listings" />
@@ -201,6 +213,9 @@ function Inventory() {
               <Field label="Available from">
                 <Input type="date" value={form.available_from} onChange={set("available_from")} />
               </Field>
+              <Field label="Listing expires on">
+                <Input type="date" value={form.expires_at} onChange={set("expires_at")} />
+              </Field>
               <Field label="Availability">
                 <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={form.status} onChange={set("status")}>
                   {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -239,6 +254,15 @@ function Inventory() {
                     {l.product_type}
                     {l.price != null && ` · ₦${Number(l.price).toLocaleString()} / ${l.unit}`}
                     {l.available_from && ` · from ${l.available_from}`}
+                    {l.expires_at && ` · expires ${l.expires_at}`}
+                  </div>
+                  <div>
+                    {l.status === "active" && expiryState(l) === "expired" && (
+                      <Badge variant="destructive" className="mt-1">Expired — hidden from buyers</Badge>
+                    )}
+                    {l.status === "active" && expiryState(l) === "soon" && (
+                      <Badge variant="outline" className="mt-1">Expires soon</Badge>
+                    )}
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
@@ -252,6 +276,9 @@ function Inventory() {
                     <Button size="sm" variant="ghost" onClick={() => quick.mutate({ id: l.id, patch: { status: l.status === "active" ? "paused" : "active" } })}>
                       {l.status === "active" ? "Pause" : "Resume"}
                     </Button>
+                  )}
+                  {l.status === "active" && expiryState(l) !== "ok" && (
+                    <Button size="sm" variant="outline" onClick={() => quick.mutate({ id: l.id, patch: { expires_at: addDays(14) } })}>Still available +14 days</Button>
                   )}
                   <Button size="sm" variant="ghost" onClick={() => openEdit(l)}>Edit</Button>
                   <Button size="sm" variant="ghost" onClick={() => confirm("Delete this listing?") && remove.mutate(l.id)}>Delete</Button>
@@ -282,3 +309,4 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
     </div>
   );
 }
+

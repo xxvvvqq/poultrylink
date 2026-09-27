@@ -91,6 +91,7 @@ export type Database = {
           available_from: string | null
           created_at: string
           description: string | null
+          expires_at: string | null
           farm_id: string
           id: string
           owner_id: string
@@ -106,6 +107,7 @@ export type Database = {
           available_from?: string | null
           created_at?: string
           description?: string | null
+          expires_at?: string | null
           farm_id: string
           id?: string
           owner_id: string
@@ -121,6 +123,7 @@ export type Database = {
           available_from?: string | null
           created_at?: string
           description?: string | null
+          expires_at?: string | null
           farm_id?: string
           id?: string
           owner_id?: string
