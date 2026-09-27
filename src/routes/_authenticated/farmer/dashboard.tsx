@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { getAccountState, homeFor } from "@/lib/account";
@@ -58,9 +58,12 @@ function FarmerDashboard() {
             ),
           )}
         </div>
-        <p className="mt-6 text-sm text-muted-foreground">
-          Product listings, orders and buyer requests are coming next.
-        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link to="/farmer/inventory" className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+            Manage inventory
+          </Link>
+          <p className="text-sm text-muted-foreground">Orders and buyer requests are coming next.</p>
+        </div>
       </main>
     </div>
   );
