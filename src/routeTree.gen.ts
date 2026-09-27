@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedBuyerDashboardRouteImport } from './routes/_authenticated/buyer/dashboard'
 import { Route as AuthenticatedFarmerDashboardRouteImport } from './routes/_authenticated/farmer/dashboard'
+import { Route as AuthenticatedFarmerInventoryRouteImport } from './routes/_authenticated/farmer/inventory'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -53,6 +54,12 @@ const AuthenticatedFarmerDashboardRoute =
     path: '/farmer/dashboard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFarmerInventoryRoute =
+  AuthenticatedFarmerInventoryRouteImport.update({
+    id: '/farmer/inventory',
+    path: '/farmer/inventory',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +68,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/buyer/dashboard': typeof AuthenticatedBuyerDashboardRoute
   '/farmer/dashboard': typeof AuthenticatedFarmerDashboardRoute
+  '/farmer/inventory': typeof AuthenticatedFarmerInventoryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,6 +77,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/buyer/dashboard': typeof AuthenticatedBuyerDashboardRoute
   '/farmer/dashboard': typeof AuthenticatedFarmerDashboardRoute
+  '/farmer/inventory': typeof AuthenticatedFarmerInventoryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,6 +88,7 @@ export interface FileRoutesById {
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/buyer/dashboard': typeof AuthenticatedBuyerDashboardRoute
   '/_authenticated/farmer/dashboard': typeof AuthenticatedFarmerDashboardRoute
+  '/_authenticated/farmer/inventory': typeof AuthenticatedFarmerInventoryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/buyer/dashboard'
     | '/farmer/dashboard'
+    | '/farmer/inventory'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/buyer/dashboard'
     | '/farmer/dashboard'
+    | '/farmer/inventory'
   id:
     | '__root__'
     | '/'
@@ -106,6 +118,7 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding'
     | '/_authenticated/buyer/dashboard'
     | '/_authenticated/farmer/dashboard'
+    | '/_authenticated/farmer/inventory'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -166,6 +179,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFarmerDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/farmer/inventory': {
+      id: '/_authenticated/farmer/inventory'
+      path: '/farmer/inventory'
+      fullPath: '/farmer/inventory'
+      preLoaderRoute: typeof AuthenticatedFarmerInventoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -173,12 +193,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedBuyerDashboardRoute: typeof AuthenticatedBuyerDashboardRoute
   AuthenticatedFarmerDashboardRoute: typeof AuthenticatedFarmerDashboardRoute
+  AuthenticatedFarmerInventoryRoute: typeof AuthenticatedFarmerInventoryRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedBuyerDashboardRoute: AuthenticatedBuyerDashboardRoute,
   AuthenticatedFarmerDashboardRoute: AuthenticatedFarmerDashboardRoute,
+  AuthenticatedFarmerInventoryRoute: AuthenticatedFarmerInventoryRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
