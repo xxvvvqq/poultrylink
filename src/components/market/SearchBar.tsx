@@ -67,11 +67,12 @@ export function SearchBar({
   );
 }
 
-export function CategoryFilter({ active, onSelect }: { active?: Category; onSelect?: (c?: Category) => void }) {
+export function CategoryFilter({ active, onSelect, categories }: { active?: Category; onSelect?: (c?: Category) => void; categories?: readonly Category[] }) {
+  const list = categories ? CATEGORIES.filter((c) => categories.includes(c.slug)) : CATEGORIES;
   const base = "inline-flex shrink-0 items-center gap-2 rounded-md border px-2 py-1.5 text-sm font-medium";
   return (
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
-      {CATEGORIES.map((c) => {
+      {list.map((c) => {
         const isActive = active === c.slug;
         const cls = cn(base, isActive ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-primary");
         const inner = (

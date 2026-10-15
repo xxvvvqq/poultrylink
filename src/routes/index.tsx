@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { ArrowRight, ClipboardList, MapPin, Search, ShoppingBasket } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -7,7 +6,8 @@ import { SearchBar, CategoryFilter } from "@/components/market/SearchBar";
 import { ProductCard } from "@/components/market/ProductCard";
 import { FarmCard } from "@/components/market/FarmCard";
 import { Button } from "@/components/ui/button";
-import { DEFAULT_LOCATION, FARMS, searchListings } from "@/lib/marketplace";
+import { nearbyFarms, nearbyListings, popularCategories, shortCity } from "@/lib/marketplace";
+import { setLocation, useLocation } from "@/lib/location";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -32,10 +32,11 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const navigate = useNavigate();
-  const [location, setLocation] = useState<string>(DEFAULT_LOCATION);
+  const location = useLocation();
+  const city = shortCity(location);
 
-  const nearListings = searchListings({ sort: "nearest" }).slice(0, 8);
-  const nearFarms = [...FARMS].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 3);
+  const nearListings = nearbyListings(location, 8);
+  const nearFarms = nearbyFarms(location, 3);
 
   return (
     <div className="min-h-screen bg-background">
@@ -64,13 +65,13 @@ function Index() {
       {/* Popular categories */}
       <section className="mx-auto max-w-6xl px-4 pt-10">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-lg font-semibold">Popular near Ilorin</h2>
+          <h2 className="text-lg font-semibold">Popular near {city}</h2>
           <Link to="/marketplace" search={{}} className="text-sm font-medium text-primary hover:underline">
             Browse all
           </Link>
         </div>
         <div className="mt-4">
-          <CategoryFilter />
+          <CategoryFilter categories={popularCategories(location)} />
         </div>
       </section>
 
