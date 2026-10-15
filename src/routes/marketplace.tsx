@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductCard } from "@/components/market/ProductCard";
 import { CategoryFilter, SearchBar } from "@/components/market/SearchBar";
-import { CATEGORY_SLUGS, DEFAULT_LOCATION, searchListings } from "@/lib/marketplace";
+import { CATEGORY_SLUGS, DEFAULT_LOCATION, searchListings, type MarketQuery } from "@/lib/marketplace";
 
 const search = z.object({
   q: z.string().optional(),
@@ -33,7 +33,13 @@ function Marketplace() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/marketplace" });
   const [loc, setLoc] = useState(DEFAULT_LOCATION);
-  const rows = searchListings(s);
+  const query: MarketQuery = {
+    q: s.q ?? "",
+    ...(s.category !== undefined ? { category: s.category } : {}),
+    ...(s.sort !== undefined ? { sort: s.sort } : {}),
+    ...(s.verified !== undefined ? { verified: s.verified } : {}),
+  };
+  const rows = searchListings(query);
   const set = (patch: Partial<typeof s>) => navigate({ search: (p) => ({ ...p, ...patch }) });
 
   return (
@@ -42,10 +48,10 @@ function Marketplace() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold">Buy poultry from farmers near you</h1>
         <div className="mt-4">
-          <SearchBar key={s.q ?? ""} initialQuery={s.q} location={loc} onLocationChange={setLoc} placeholder="Search poultry..." submitLabel="Search" onSubmit={(q) => set({ q: q || undefined })} />
+          <SearchBar key={s.q ?? ""} {...(s.q !== undefined ? { initialQuery: s.q } : {})} location={loc} onLocationChange={setLoc} placeholder="Search poultry..." submitLabel="Search" onSubmit={(q) => set({ q: q || undefined })} />
         </div>
         <div className="mt-4">
-          <CategoryFilter active={s.category} onSelect={(c) => set({ category: c })} />
+          <CategoryFilter {...(s.category !== undefined ? { active: s.category } : {})} onSelect={(c) => set({ category: c })} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
           <span className="text-muted-foreground">{rows.length} listings</span>
