@@ -1,21 +1,27 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowRight, ClipboardList, MapPin, Search, ShoppingBasket } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SearchBar, CategoryFilter } from "@/components/market/SearchBar";
+import { ProductCard } from "@/components/market/ProductCard";
+import { FarmCard } from "@/components/market/FarmCard";
 import { Button } from "@/components/ui/button";
-import hero from "@/assets/farm-hero.jpg";
+import { DEFAULT_LOCATION, FARMS, searchListings } from "@/lib/marketplace";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "PoultryLink — Buy and sell poultry locally" },
+      { title: "PoultryLink — Find poultry near you" },
       {
         name: "description",
         content:
-          "PoultryLink connects poultry farmers with nearby buyers. List broilers, eggs and more, or post what you need and let local farms respond.",
+          "Buy broilers, eggs, turkey and more directly from local poultry farmers. Search what's available near you, or post a request and let farms respond.",
       },
-      { property: "og:title", content: "PoultryLink — Buy and sell poultry locally" },
+      { property: "og:title", content: "PoultryLink — Find poultry near you" },
       {
         property: "og:description",
-        content: "Local poultry supply and demand, matched. For farmers and buyers.",
+        content: "Buy from local poultry farmers. Search listings near you or post a request.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,60 +31,124 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const navigate = useNavigate();
+  const [location, setLocation] = useState<string>(DEFAULT_LOCATION);
+
+  const nearListings = searchListings({ sort: "nearest" }).slice(0, 8);
+  const nearFarms = [...FARMS].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 3);
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
-        <div className="flex flex-col justify-center">
-          <p className="text-sm font-medium text-earth">Local poultry marketplace</p>
-          <h1 className="mt-2 text-3xl font-bold leading-tight text-foreground md:text-4xl">
-            Find poultry near you. Or find buyers for your birds.
+
+      {/* Hero + search */}
+      <section className="border-b border-border bg-card">
+        <div className="mx-auto max-w-3xl px-4 py-14 text-center md:py-20">
+          <h1 className="text-3xl font-bold leading-tight text-foreground md:text-5xl">
+            Find poultry near you.
+            <span className="mt-1 block text-primary">Buy from local farmers.</span>
           </h1>
-          <p className="mt-4 text-muted-foreground">
-            Farmers list what they have. Buyers post what they need — "100 broilers for
-            Saturday" — and nearby farms respond. Direct, no middlemen.
+          <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+            Broilers, eggs, turkey, layers and chicks — listed by farms around you, with clear prices and quantities.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link to="/auth" search={{ mode: "signup", role: "farmer" }}>
-                I'm a farmer
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/auth" search={{ mode: "signup", role: "buyer" }}>
-                I'm buying poultry
-              </Link>
-            </Button>
-          </div>
-        </div>
-        <img
-          src={hero}
-          alt="Farmer holding a tray of eggs in a poultry house"
-          width={1280}
-          height={960}
-          className="aspect-[4/3] w-full rounded-md object-cover"
-        />
-      </section>
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 md:grid-cols-2">
-          <div>
-            <h2 className="text-lg font-semibold">For farmers</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>List broilers, layers, eggs, turkeys, chicks and more</li>
-              <li>See buyer requests from your area and respond</li>
-              <li>Manage orders and talk to buyers in one place</li>
-            </ul>
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold">For buyers</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li>Browse nearby farms with clear prices and quantities</li>
-              <li>Post a request and let farmers come to you</li>
-              <li>Buy in bulk for restaurants, events or your shop</li>
-            </ul>
+          <div className="mt-8">
+            <SearchBar
+              location={location}
+              onLocationChange={setLocation}
+              onSubmit={(q) => navigate({ to: "/marketplace", search: q ? { q } : {} })}
+            />
           </div>
         </div>
       </section>
+
+      {/* Popular categories */}
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-lg font-semibold">Popular near Ilorin</h2>
+          <Link to="/marketplace" search={{}} className="text-sm font-medium text-primary hover:underline">
+            Browse all
+          </Link>
+        </div>
+        <div className="mt-4">
+          <CategoryFilter />
+        </div>
+      </section>
+
+      {/* Listings near you */}
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-lg font-semibold">Poultry available near you</h2>
+          <Link to="/marketplace" search={{}} className="text-sm font-medium text-primary hover:underline">
+            See all
+          </Link>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {nearListings.map((l) => (
+            <ProductCard key={l.id} listing={l} />
+          ))}
+        </div>
+      </section>
+
+      {/* Farms near you */}
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-lg font-semibold">Farms near you</h2>
+          <Link to="/farms" className="text-sm font-medium text-primary hover:underline">
+            See all farms
+          </Link>
+        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {nearFarms.map((f) => (
+            <FarmCard key={f.id} farm={f} />
+          ))}
+        </div>
+      </section>
+
+      {/* Post a request */}
+      <section className="mx-auto max-w-6xl px-4 pt-12">
+        <div className="rounded-md border border-border bg-card p-6 text-center md:p-10">
+          <h2 className="text-xl font-semibold md:text-2xl">Looking for something specific?</h2>
+          <p className="mx-auto mt-2 max-w-md text-muted-foreground">
+            "I need 100 broilers for Saturday" — post a request and nearby farms will respond with offers.
+          </p>
+          <Button asChild size="lg" className="mt-5">
+            <Link to="/requests">
+              Post a request <ArrowRight className="ml-1 h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="mx-auto max-w-6xl px-4 pt-12">
+        <h2 className="text-center text-xl font-semibold md:text-2xl">How PoultryLink works</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {[
+            { icon: ShoppingBasket, t: "Buy", d: "Tell us what you need — search listings or post a request." },
+            { icon: Search, t: "Find", d: "See nearby farms with live availability, prices and reviews." },
+            { icon: MapPin, t: "Connect", d: "Contact the farmer directly and arrange pickup or delivery." },
+          ].map((s, i) => (
+            <div key={s.t} className="rounded-md border border-border bg-card p-5 text-center">
+              <div className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground">
+                <s.icon className="h-5 w-5" />
+              </div>
+              <p className="mt-3 font-semibold">
+                {i + 1}. {s.t}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{s.d}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          Are you a farmer?{" "}
+          <Link to="/auth" search={{ mode: "signup", role: "farmer" }} className="font-medium text-primary hover:underline">
+            List your birds
+          </Link>{" "}
+          and reach buyers near you.
+        </p>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }
