@@ -8,8 +8,9 @@ import { CATEGORIES, LOCATIONS, type Category } from "@/lib/marketplace";
 import { cn } from "@/lib/utils";
 
 export function LocationSelector({ value, onChange, className }: { value: string; onChange: (v: string) => void; className?: string }) {
+  // Radix fires a stray change with an empty value during hydration; ignore it.
   return (
-    <Select value={value} onValueChange={onChange}>
+    <Select value={value} onValueChange={(v) => { if (v) onChange(v); }}>
       <SelectTrigger className={cn("h-11 bg-card", className)} aria-label="Location">
         <MapPin className="h-4 w-4 text-muted-foreground" />
         <SelectValue />

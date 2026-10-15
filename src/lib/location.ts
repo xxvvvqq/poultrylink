@@ -13,6 +13,8 @@ function read(): string {
 }
 
 export function setLocation(location: string) {
+  // Guard against the stray empty change Radix Select fires during hydration.
+  if (!location) return;
   cache = location;
   localStorage.setItem(KEY, location);
   listeners.forEach((l) => l());
