@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { z } from "zod";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductCard } from "@/components/market/ProductCard";
 import { CategoryFilter, SearchBar } from "@/components/market/SearchBar";
-import { CATEGORY_SLUGS, DEFAULT_LOCATION, searchListings, type MarketQuery } from "@/lib/marketplace";
+import { CATEGORY_SLUGS, searchListings, shortCity, type MarketQuery } from "@/lib/marketplace";
+import { setLocation, useLocation } from "@/lib/location";
 
 const search = z.object({
   q: z.string().optional(),
@@ -32,12 +32,13 @@ export const Route = createFileRoute("/marketplace")({
 function Marketplace() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/marketplace" });
-  const [loc, setLoc] = useState(DEFAULT_LOCATION);
+  const loc = useLocation();
   const query: MarketQuery = {
     q: s.q ?? "",
     ...(s.category !== undefined ? { category: s.category } : {}),
     ...(s.sort !== undefined ? { sort: s.sort } : {}),
     ...(s.verified !== undefined ? { verified: s.verified } : {}),
+    near: loc,
   };
   const rows = searchListings(query);
   const set = (patch: Partial<typeof s>) => navigate({ search: (p) => ({ ...p, ...patch }) });
@@ -46,9 +47,9 @@ function Marketplace() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="text-2xl font-bold">Buy poultry from farmers near you</h1>
+        <h1 className="text-2xl font-bold">Buy poultry from farmers near {shortCity(loc)}</h1>
         <div className="mt-4">
-          <SearchBar key={s.q ?? ""} {...(s.q !== undefined ? { initialQuery: s.q } : {})} location={loc} onLocationChange={setLoc} placeholder="Search poultry..." submitLabel="Search" onSubmit={(q) => set({ q: q || undefined })} />
+          <SearchBar key={s.q ?? ""} {...(s.q !== undefined ? { initialQuery: s.q } : {})} location={loc} onLocationChange={setLocation} placeholder="Search poultry..." submitLabel="Search" onSubmit={(q) => set({ q: q || undefined })} />
         </div>
         <div className="mt-4">
           <CategoryFilter {...(s.category !== undefined ? { active: s.category } : {})} onSelect={(c) => set({ category: c })} />
