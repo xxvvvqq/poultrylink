@@ -33,7 +33,7 @@ function Marketplace() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/marketplace" });
   const [loc, setLoc] = useState(DEFAULT_LOCATION);
-  const rows = searchListings(s);
+  const rows = searchListings({ ...s, q: s.q ?? "" });
   const set = (patch: Partial<typeof s>) => navigate({ search: (p) => ({ ...p, ...patch }) });
 
   return (
@@ -42,10 +42,10 @@ function Marketplace() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-2xl font-bold">Buy poultry from farmers near you</h1>
         <div className="mt-4">
-          <SearchBar key={s.q ?? ""} initialQuery={s.q} location={loc} onLocationChange={setLoc} placeholder="Search poultry..." submitLabel="Search" onSubmit={(q) => set({ q: q || undefined })} />
+          <SearchBar key={s.q ?? ""} {...(s.q !== undefined ? { initialQuery: s.q } : {})} location={loc} onLocationChange={setLoc} placeholder="Search poultry..." submitLabel="Search" onSubmit={(q) => set({ q: q || undefined })} />
         </div>
         <div className="mt-4">
-          <CategoryFilter active={s.category} onSelect={(c) => set({ category: c })} />
+          <CategoryFilter {...(s.category !== undefined ? { active: s.category } : {})} onSelect={(c) => set({ category: c })} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
           <span className="text-muted-foreground">{rows.length} listings</span>
