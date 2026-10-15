@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProductCard } from "@/components/market/ProductCard";
 import { CategoryFilter, SearchBar } from "@/components/market/SearchBar";
-import { CATEGORY_SLUGS, DEFAULT_LOCATION, searchListings } from "@/lib/marketplace";
+import { CATEGORY_SLUGS, DEFAULT_LOCATION, searchListings, type MarketQuery } from "@/lib/marketplace";
 
 const search = z.object({
   q: z.string().optional(),
@@ -33,7 +33,13 @@ function Marketplace() {
   const s = Route.useSearch();
   const navigate = useNavigate({ from: "/marketplace" });
   const [loc, setLoc] = useState(DEFAULT_LOCATION);
-  const rows = searchListings({ ...s, q: s.q ?? "" });
+  const query: MarketQuery = {
+    q: s.q ?? "",
+    ...(s.category !== undefined ? { category: s.category } : {}),
+    ...(s.sort !== undefined ? { sort: s.sort } : {}),
+    ...(s.verified !== undefined ? { verified: s.verified } : {}),
+  };
+  const rows = searchListings(query);
   const set = (patch: Partial<typeof s>) => navigate({ search: (p) => ({ ...p, ...patch }) });
 
   return (
