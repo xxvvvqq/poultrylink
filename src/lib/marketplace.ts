@@ -32,6 +32,50 @@ export const LOCATIONS = [
 ] as const;
 export const DEFAULT_LOCATION = "Ilorin, Kwara";
 
+// Cities the location selector can switch between. Farms and listings are
+// grouped by city so "near you" sections re-sort when the shopper moves.
+export type City = "Ilorin" | "Lagos" | "Ibadan" | "Abuja";
+export const CITIES: City[] = ["Ilorin", "Lagos", "Ibadan", "Abuja"];
+export const shortCity = (location: string): City =>
+  CITIES.find((c) => location.includes(c)) ?? "Ilorin";
+
+// Road distances between cities (km). Each farm's distance within its own
+// city comes from LOCAL_KM (falling back to the farm's own distanceKm).
+const CITY_KM: Partial<Record<City, Partial<Record<City, number>>>> = {
+  Ilorin: { Ibadan: 158, Lagos: 305, Abuja: 492 },
+  Ibadan: { Lagos: 145, Abuja: 540 },
+  Lagos: { Abuja: 660 },
+};
+
+const LOCAL_KM: Record<string, number> = {
+  greenfield: 2.4,
+  "golden-feathers": 3.1,
+  freshnest: 4.0,
+  harmony: 6.8,
+  sunrise: 5.2,
+  "royal-hen": 7.5,
+  oasis: 28,
+  "new-dawn": 38,
+};
+
+export function farmDistanceFrom(farm: Farm, location: string): number {
+  const from = shortCity(location);
+  const to = shortCity(farm.location);
+  if (from === to) return LOCAL_KM[farm.id] ?? farm.distanceKm;
+  return CITY_KM[from]?.[to] ?? CITY_KM[to]?.[from] ?? farm.distanceKm;
+}
+
+// Categories shoppers look for most in each city. The homepage shows these
+// for the selected location.
+export const POPULAR_CATEGORIES: Record<City, readonly Category[]> = {
+  Ilorin: ["broilers", "eggs", "turkey", "layers", "chicks"],
+  Lagos: ["broilers", "cockerels", "eggs", "turkey"],
+  Ibadan: ["broilers", "eggs", "layers", "chicks"],
+  Abuja: ["eggs", "broilers", "turkey", "layers"],
+};
+export const popularCategories = (location: string): readonly Category[] =>
+  POPULAR_CATEGORIES[shortCity(location)] ?? POPULAR_CATEGORIES.Ilorin;
+
 export type Availability = "available" | "limited" | "preorder";
 export const AVAILABILITY_LABEL: Record<Availability, string> = {
   available: "In stock",
@@ -276,12 +320,19 @@ export type MarketQuery = {
   availability?: Availability;
   maxDistance?: number;
   verified?: boolean;
+  near?: string;
   sort?: "nearest" | "price" | "recent";
 };
 
 export function searchListings(query: MarketQuery): ListingWithFarm[] {
   const q = query.q?.trim().toLowerCase();
-  let rows = LISTINGS.map(withFarm).filter((l) => {
+  let rows = LISTINGS.map((l) => {
+    const farm = getFarm(l.farmId)!;
+    return {
+      ...l,
+      farm: query.near ? { ...farm, distanceKm: farmDistanceFrom(farm, query.near) } : farm,
+    };
+  }).filter((l) => {
     if (query.category && l.category !== query.category) return false;
     if (q) {
       const hay = `${l.name} ${l.category} ${categoryLabel(l.category)} ${l.farm.name} ${l.farm.location}`.toLowerCase();
@@ -304,3 +355,14 @@ export function searchListings(query: MarketQuery): ListingWithFarm[] {
 
 export const formatDistance = (km: number) => (km < 10 ? `${km.toFixed(1)} km away` : `${Math.round(km)} km away`);
 export const listedLabel = (d: number) => (d === 0 ? "Listed today" : d === 1 ? "Listed yesterday" : `Listed ${d} days ago`);
+
+// "Near you" helpers for the shopper's selected location.
+export function nearbyFarms(location: string, limit = 3): Farm[] {
+  return FARMS.map((f) => ({ ...f, distanceKm: farmDistanceFrom(f, location) }))
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
+}
+
+export function nearbyListings(location: string, limit = 8): ListingWithFarm[] {
+  return searchListings({ sort: "nearest", near: location }).slice(0, limit);
+}
